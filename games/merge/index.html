@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合成 2048</title>
+<script src="../frame.js"></script>
+<link rel="stylesheet" href="../frame.css">
+<link rel="stylesheet" href="main.css">
+<style>
+body { margin: 0; padding: 0; display: grid; place-content: center; height: 100svh; }
+.heading .scores-container { float: none; display: flex; justify-content: center; gap: 12px; }
+.game-container { margin-top: 12px; }
+@media (min-width: 521px) and (max-height: 590px) {
+  .container { zoom: calc(100svh / 590px); }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="heading">
+      <div class="scores-container">
+        <div class="score-container">0</div>
+        <div class="best-container">0</div>
+      </div>
+    </div>
+
+    <div class="game-container">
+      <div class="game-message">
+        <p></p>
+        <div class="lower">
+          <button class="keep-playing-button">继续挑战</button>
+          <button class="retry-button">再玩一次</button>
+        </div>
+      </div>
+
+      <div class="grid-container">
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+        <div class="grid-row">
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+          <div class="grid-cell"></div>
+        </div>
+      </div>
+
+      <div class="tile-container">
+
+      </div>
+    </div>
+  </div>
+<script src="keyboard_input_manager.js"></script>
+<script src="html_actuator.js"></script>
+<script src="grid.js"></script>
+<script src="tile.js"></script>
+<script src="local_storage_manager.js"></script>
+<script src="game_manager.js"></script>
+<script src="application.js"></script>
+</body>
+</html>

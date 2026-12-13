@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>避开星星</title>
+<script src="../frame.js"></script>
+<link rel="stylesheet" href="../frame.css">
+
+<style>
+.wrapper { display: grid; grid-template-columns: auto auto; align-items: center; text-align: center; gap: 2vmin; }
+#map, #result { grid-column: span 2; }
+#map { display: grid; gap: 1vmin; }
+[role=row] { display: flex; gap: 1vmin; }
+.arcade .cell { display: grid; place-content: center; background: #4681b5; width: min(12vmin, 96px); aspect-ratio: 1; font-size: min(7vmin, 51px); }
+.arcade .unmasked { color: #2c5178; background: #d7f1ff; }
+#flag { min-height: 52px; }
+#flag[aria-pressed=true] { background: #ffda86; color: #423731; }
+#result { min-height: 1.5em; }
+</style>
+</head>
+<body class="arcade">
+<div class="wrapper">
+  <output>⭐ <span id="bombs-left"></span></output>
+  <button id="flag" aria-pressed="false">🚩 插旗</button>
+  <div id="map" role="grid"></div>
+  <output class="result-emoji" id="result"></output>
+  <span id="timer" hidden></span><span id="moves" hidden></span>
+  <span class="feedback" hidden></span>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

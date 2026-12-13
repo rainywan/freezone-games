@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>记忆翻牌</title>
+<script src="../frame.js"></script>
+<link rel="stylesheet" href="../frame.css">
+
+<style>
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2vmin; }
+.arcade .card {
+  width: min(21vw, 25vh, 168px); aspect-ratio: 1;
+  position: relative; background: linear-gradient(140deg, #507dc0, #46549b);
+  box-shadow: inset 0 -5px #162c6544;
+  font-size: min(12vw, 14vh, 92px);
+}
+.front, .back { position: absolute; inset: 0; display: grid; place-content: center; }
+.front { opacity: .8; }
+.back, .selected .front, .match .front { display: none; }
+.card.selected { background: #ffe395; }
+.card.match { background: #a7e8cd; }
+.selected .back, .match .back { display: grid; animation: pop .24s ease-out; }
+@keyframes pop { from { transform: scale(.65); } }
+@media (orientation: portrait) { .grid { grid-template-columns: repeat(3, 1fr); } .arcade .card { width: min(28vw, 20vh, 185px); } }
+</style>
+</head>
+<body class="arcade">
+<output>⭐ 0 / 6</output>
+<div id="game"></div>
+<script src="game.js"></script>
+</body>
+</html>

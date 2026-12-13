@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>贪吃蛇</title>
+<script src="../frame.js"></script>
+<link rel="stylesheet" href="../frame.css">
+
+<style>
+.arcade { gap: 8px; }
+#game-area { position: relative; outline: none; background: #415e68; border-radius: 14px; overflow: hidden; touch-action: none; }
+#game-area > div { position: absolute; }
+.snake-playing-field {
+  background: repeating-conic-gradient(#ddedc6 0 25%, #e9f6d4 0 50%) 0 0 / 40px 40px;
+  border-radius: 5px;
+}
+.snake-snakebody-block { border-radius: 6px; background: #4a9657; }
+#snake-snakehead-alive { border-radius: 50%; background: #166344; }
+#snake-snakehead-alive::before { content: '••'; position: absolute; left: 4px; top: -2px; }
+.snake-food-block::after { content: '🍎'; font-size: 17px; line-height: 20px; }
+.snake-panel-component { font-weight: 700; font-size: 16px; line-height: 34px; }
+.tui-window { display: none; top: 120px; left: 60px; width: 220px; padding: 14px 0; text-align: center; background: #20304bee; border-radius: 18px; }
+.arcade .tui-button { font-size: 17px; padding: 10px; }
+.pad { display: grid; grid-template-columns: repeat(3, min(27vw, 94px)); grid-auto-rows: 56px; gap: 8px; }
+.pad button:nth-child(3) { grid-column: 1; }
+.pad button:first-child { font-size: 18px; background: #337b74; }
+</style>
+</head>
+<body class="arcade">
+<div id="game-area" tabindex="0"></div>
+<div class="pad">
+  <button data-key="32">暂停</button>
+  <button data-key="38" aria-label="向上">▲</button>
+  <button data-key="37" aria-label="向左">◀</button>
+  <button data-key="40" aria-label="向下">▼</button>
+  <button data-key="39" aria-label="向右">▶</button>
+</div>
+<script src="snake.js"></script>
+<script src="controls.js"></script>
+</body>
+</html>

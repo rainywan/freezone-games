@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宝石三消</title>
+<script src="../frame.js"></script>
+<link rel="stylesheet" href="../frame.css">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(160deg, #1b1533 0%, #2c2350 55%, #16324a 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    justify-content: safe center;
+    min-height: 100vh; min-height: 100svh; padding: 10px 12px 4px; user-select: none;
+  }
+  .panel {
+    position: relative;
+    --cs: 36px;            /* 宝石格子边长，由 JS fit() 覆写 */
+    --gap: 4px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 18px; padding: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+  }
+  .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .stat {
+    flex: 1; background: rgba(255,255,255,.07); border-radius: 10px;
+    padding: 4px 8px; text-align: center; color: #fff; min-width: 0;
+  }
+  .stat small { display: block; font-size: 9px; font-weight: 700; letter-spacing: 1px; opacity: .55; }
+  .stat span { font-size: 15px; font-weight: 800; letter-spacing: .5px; }
+  #mute-btn {
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 10px; padding: 0;
+    background: rgba(255,255,255,.07); border: none; color: #fff;
+    font-size: 17px; cursor: pointer;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(8, var(--cs));
+    grid-template-rows: repeat(8, var(--cs));
+    gap: var(--gap);
+    margin: 0 auto;
+    touch-action: none;
+  }
+  .cell {
+    position: relative; width: var(--cs); height: var(--cs); border-radius: 8px;
+    background: rgba(255,255,255,.05); cursor: pointer; overflow: hidden;
+    transition: box-shadow .12s ease, background .12s ease;
+  }
+  .cell svg { display: block; width: 100%; height: 100%; }
+  .cell.sel { box-shadow: inset 0 0 0 3px #ffd76e; background: rgba(255,215,110,.16); }
+  .cell.cursor { box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+  .cell.sel.cursor { box-shadow: inset 0 0 0 3px #ffd76e, inset 0 0 0 5px rgba(255,255,255,.35); }
+  .cell.clear { animation: pop .2s ease forwards; }
+  @keyframes pop { 0% { transform: scale(1); opacity: 1 } 100% { transform: scale(.25); opacity: 0 } }
+  .cell.drop svg { animation: drop .18s ease; }
+  @keyframes drop { 0% { transform: translateY(-42%); opacity: .35 } 100% { transform: none; opacity: 1 } }
+  .cell.nope { animation: nope .28s ease; }
+  @keyframes nope { 0%,100% { transform: translateX(0) } 30% { transform: translateX(-4px) } 70% { transform: translateX(4px) } }
+  #goal {
+    margin: 10px auto 0; text-align: center; font-size: 12px; font-weight: 700;
+    color: rgba(255,255,255,.72); letter-spacing: .4px;
+  }
+  #toast {
+    margin-top: 6px; text-align: center; font-size: 12px; font-weight: 800; color: #ffd76e;
+    min-height: 16px;
+  }
+  #toast:empty { display: none; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .actions button {
+    flex: 1; min-height: 46px; border-radius: 12px; border: none; cursor: pointer;
+    font-size: 15px; font-weight: 800; letter-spacing: 1px; font-family: inherit;
+    transition: transform .12s ease;
+  }
+  .actions button:active { transform: scale(.96); }
+  .btn-primary { background: #7b5bff; color: #fff; box-shadow: 0 4px 0 #4b32b8; }
+  .btn-ghost { background: rgba(255,255,255,.14); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  .overlay {
+    position: absolute; inset: 0; border-radius: 18px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; text-align: center; padding: 18px;
+    background: rgba(18, 12, 38, .86); backdrop-filter: blur(3px); color: #fff; z-index: 6;
+  }
+  .hidden { display: none !important; }
+  .over-title { font-size: 22px; font-weight: 800; letter-spacing: 2px; }
+  .over-sub { font-size: 13px; opacity: .78; line-height: 1.65; }
+  .final-line { font-size: 15px; font-weight: 700; }
+  .final-line b { font-size: 24px; }
+  .new-record {
+    background: #ffd76e; color: #5a3e00; font-size: 12px; font-weight: 800;
+    padding: 4px 14px; border-radius: 999px; animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1) } 50% { transform: scale(1.08) } }
+  .over-btns { display: flex; gap: 8px; margin-top: 6px; width: 100%; }
+  .over-btns button {
+    flex: 1; min-height: 46px; border-radius: 12px; border: none; cursor: pointer;
+    font-size: 15px; font-weight: 800; font-family: inherit;
+  }
+  .icon-big { font-size: 40px; }
+
+
+
+  /* 窄屏：把非触控目标的内边距压到最小，让 8 列宝石仍能拿到 ≥44px 的格宽 */
+  @media (max-width: 430px) {
+    body { padding: 6px 4px 2px; }
+    .panel { padding: 6px; border-radius: 14px; }
+    .overlay { border-radius: 14px; }
+  }
+  /* 手机横屏（视口高 ≤560px）：body 转成「面板 + 页脚侧栏」，把整条纵向让给棋盘 */
+  @media (orientation: landscape) and (max-height: 560px) {
+    body { flex-direction: row; align-items: center; justify-content: center; padding: 6px; }
+    .panel {
+      flex: 0 1 auto; min-width: 0; padding: 6px;
+      display: grid; align-items: start;
+      grid-template-columns: auto 116px;
+      grid-template-areas: "board topbar" "board goal" "board toast" "board actions";
+      column-gap: 8px; row-gap: 6px;
+    }
+    .board { grid-area: board; }
+    .topbar { grid-area: topbar; flex-direction: column; margin-bottom: 0; }
+    #goal { grid-area: goal; margin: 0; text-align: center; }
+    #toast { grid-area: toast; margin-top: 0; }
+    .actions { grid-area: actions; flex-direction: column; margin-top: 0; width: 116px; }
+    .actions button { min-height: 44px; font-size: 13px; }
+
+  }
+
+  .stat small { font-size: 12px; opacity: .85; }
+  .stat span { font-size: 18px; }
+  .actions button, .over-btns button { font-size: 17px; }
+</style>
+</head>
+<body>
+<h1 class="wg-sr-only" data-i18n="game.gem-match" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Gem Match</h1>
+
+<div class="panel" id="panel">
+  <div class="topbar">
+    <div class="stat"><small data-i18n="gemMatch.hudLevel">LEVEL</small><span id="hud-level">1</span></div>
+    <div class="stat"><small data-i18n="gemMatch.hudScore">SCORE</small><span id="hud-score">0</span></div>
+    <div class="stat"><small data-i18n="gemMatch.hudMoves">MOVES</small><span id="hud-moves">30</span></div>
+    <button id="mute-btn" data-i18n-title="common.toggleSound" title="Toggle sound">🔊</button>
+  </div>
+
+  <div class="board" id="board"></div>
+  <div id="goal"></div>
+  <div id="toast"></div>
+
+  <div class="actions">
+    <button class="btn-ghost" id="btn-restart" data-i18n="gemMatch.restart">RESTART</button>
+  </div>
+
+  <div class="overlay hidden" id="over-overlay">
+    <div class="over-title" id="over-title"></div>
+    <div class="final-line" id="final-line"></div>
+    <div class="new-record hidden" id="new-record" data-i18n="common.newRecord">🏆 NEW RECORD!</div>
+    <div class="over-sub" id="over-best"></div>
+    <div class="over-btns">
+      <button class="btn-primary" id="btn-next" data-i18n="gemMatch.next">NEXT LEVEL</button>
+      <button class="btn-ghost" id="btn-again" data-i18n="common.playAgain">PLAY AGAIN</button>
+    </div>
+  </div>
+
+
+</div>
+<script src="../web-games.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

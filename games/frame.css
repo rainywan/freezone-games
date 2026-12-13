@@ -1,0 +1,31 @@
+html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:active { filter: brightness(1.18); }
+button:focus-visible { outline: 3px solid #ffbc43; outline-offset: 2px; }
+body { margin: 0; font-family: system-ui, sans-serif; }
+.arcade {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3vmin;
+  min-height: 100svh;
+  color: white;
+  background: linear-gradient(150deg, #213851, #25243f);
+}
+.arcade button {
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  background: #405777;
+  color: white;
+  font: bold clamp(18px, 4vmin, 28px) system-ui, sans-serif;
+}
+.arcade output { font-weight: 800; font-size: clamp(20px, 4vmin, 32px); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-delay: 0s !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}
